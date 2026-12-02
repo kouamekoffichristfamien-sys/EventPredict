@@ -1,0 +1,64 @@
+{
+  "modele": "regression_lineaire_taux",
+  "version": "1.0",
+  "cible_apprise": "taux",
+  "nb_evenements_total": 600,
+  "nb_evenements_entrainement_evaluation": 480,
+  "nb_evenements_test": 120,
+  "periode_test": [
+    "2026-01-07",
+    "2026-09-28"
+  ],
+  "metriques_test": {
+    "MAE": 834.5336684986476,
+    "RMSE": 1556.3767572133975,
+    "R²": 0.9312537170875589,
+    "MAE (valeur affichée)": 834.5166666666667
+  },
+  "comparaison_test": {
+    "Régression linéaire (directe)": {
+      "MAE": 1629.0926,
+      "RMSE": 2337.5448,
+      "R²": 0.8449,
+      "MAE (valeur affichée)": 1237.8167
+    },
+    "Random Forest (directe)": {
+      "MAE": 854.8652,
+      "RMSE": 1563.4484,
+      "R²": 0.9306,
+      "MAE (valeur affichée)": 854.8667
+    },
+    "Régression linéaire (taux)": {
+      "MAE": 834.5337,
+      "RMSE": 1556.3768,
+      "R²": 0.9313,
+      "MAE (valeur affichée)": 834.5167
+    },
+    "Random Forest (taux)": {
+      "MAE": 884.7903,
+      "RMSE": 1689.1131,
+      "R²": 0.919,
+      "MAE (valeur affichée)": 884.8333
+    }
+  },
+  "validation_croisee_mae": {
+    "Régression linéaire (directe)": {
+      "MAE moyenne": 1684.57,
+      "écart-type": 116.27
+    },
+    "Random Forest (directe)": {
+      "MAE moyenne": 996.12,
+      "écart-type": 137.61
+    },
+    "Régression linéaire (taux)": {
+      "MAE moyenne": 907.47,
+      "écart-type": 122.22
+    },
+    "Random Forest (taux)": {
+      "MAE moyenne": 977.02,
+      "écart-type": 79.68
+    }
+  },
+  "version_sklearn": "1.5.1",
+  "date_entrainement": "2026-11-12T21:55:19"
+}

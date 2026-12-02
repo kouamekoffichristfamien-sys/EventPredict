@@ -1,0 +1,151 @@
+EVENTPREDICT — RÈGLES DES RÔLES ET DES AUTORISATIONS
+Version de référence pour la sécurisation de l’application Laravel
+
+============================================================
+1. RÉCAPITULATIF DES RÔLES
+============================================================
+
+1.1. ADMINISTRATEUR — Accès global
+
+L’administrateur supervise l’ensemble de la plateforme EventPredict.
+- Gérer les utilisateurs et leurs rôles.
+- Consulter et superviser tous les événements, commandes et billets.
+- Affecter les agents de contrôle aux événements.
+- Consulter les statistiques globales.
+- Accéder à toutes les prédictions IA.
+- Superviser les contrôles et les historiques de contrôle.
+
+1.2. ORGANISATEUR — Ses propres événements
+
+L’organisateur crée et gère les événements dont il est responsable.
+- Créer ses événements.
+- Modifier uniquement ses propres événements.
+- Gérer les catégories de billets de ses événements.
+- Consulter les commandes et les informations utiles concernant ses événements, dans les limites des autorisations définies.
+- Consulter les prédictions IA de ses propres événements.
+- Supprimer uniquement ses propres événements en brouillon.
+- Annuler ses propres événements publiés, selon les règles métier prévues.
+
+Il ne peut pas modifier les événements d’un autre organisateur, gérer les utilisateurs, les rôles ou les affectations d’agents, ni accéder aux données personnelles des acheteurs qui ne sont pas nécessaires à ses fonctions.
+
+1.3. CLIENT — Ses propres achats
+
+Le client utilise la plateforme pour participer aux événements.
+- Consulter les événements publiés.
+- Acheter des billets et effectuer les paiements.
+- Consulter uniquement ses propres commandes et billets.
+- Accéder à ses billets et à leurs QR codes.
+- Gérer son propre profil et son mot de passe.
+
+Il ne peut pas consulter les commandes ou billets d’un autre client, créer ou gérer des événements, ni accéder aux fonctions d’administration ou de contrôle.
+
+1.4. AGENT DE CONTRÔLE — Événements affectés
+
+L’agent vérifie les billets à l’entrée des événements qui lui sont attribués.
+- Accéder aux événements auxquels il est affecté.
+- Scanner les QR codes et vérifier la validité des billets.
+- Enregistrer toutes les tentatives de contrôle, y compris les scans refusés.
+- Consulter son propre historique de contrôle.
+- Gérer son propre profil et son mot de passe.
+
+Il ne peut pas contrôler les billets d’un événement auquel il n’est pas affecté, gérer les utilisateurs, les rôles ou les affectations d’agents, ni consulter l’historique des autres agents sauf autorisation administrative explicite.
+
+1.5. Règles communes
+
+Tous les rôles peuvent consulter les événements publiés accessibles au public et gérer leur propre profil et leur mot de passe, dans les limites des fonctionnalités disponibles.
+
+============================================================
+2. TABLEAU GÉNÉRAL DES ACCÈS
+============================================================
+
+Légende :
+AUTORISÉ = accès permis.
+INTERDIT = accès refusé.
+LIMITÉ = accès restreint au périmètre indiqué.
+SUPERVISION = accès administratif de consultation ou de contrôle ; cela ne signifie pas automatiquement qu’un achat personnel est autorisé.
+
+Fonctionnalité | Administrateur | Organisateur | Client | Agent de contrôle
+Consulter les événements publiés | AUTORISÉ | AUTORISÉ | AUTORISÉ | AUTORISÉ
+Créer un événement | AUTORISÉ | AUTORISÉ | INTERDIT | INTERDIT
+Modifier un événement | Tous les événements | Ses propres événements | INTERDIT | INTERDIT
+Supprimer un événement | Selon la politique administrative | Ses propres brouillons uniquement | INTERDIT | INTERDIT
+Annuler un événement publié | Selon la politique administrative | Ses propres événements, selon les règles métier | INTERDIT | INTERDIT
+Gérer les catégories de billets | Toutes | Celles de ses événements | INTERDIT | INTERDIT
+Acheter des billets | Supervision ; achat personnel à confirmer | Comme client si autorisé | AUTORISÉ | Comme client si autorisé
+Consulter les commandes | Toutes | Celles liées à ses événements, accès limité | Ses propres commandes | INTERDIT
+Effectuer un paiement | Supervision ; paiement personnel à confirmer | Comme client si autorisé | AUTORISÉ | Comme client si autorisé
+Consulter les billets | Tous | Billets liés à ses événements, accès limité | Ses propres billets | Billets des événements affectés, selon les besoins du contrôle
+Contrôler les QR codes | Supervision | INTERDIT par défaut | INTERDIT | Événements affectés uniquement
+Consulter l’historique de contrôle | Global | INTERDIT par défaut | INTERDIT | Son propre historique
+Gérer les utilisateurs et les rôles | AUTORISÉ | INTERDIT | INTERDIT | INTERDIT
+Affecter les agents aux événements | AUTORISÉ | INTERDIT | INTERDIT | INTERDIT
+Consulter les prédictions IA | Toutes | Ses propres événements uniquement | INTERDIT par défaut | INTERDIT par défaut
+Consulter les statistiques globales | AUTORISÉ | INTERDIT | INTERDIT | INTERDIT
+Gérer son profil et son mot de passe | AUTORISÉ | AUTORISÉ | AUTORISÉ | AUTORISÉ
+
+============================================================
+3. RÈGLES MÉTIER ET DE SÉCURITÉ
+============================================================
+
+3.1. Isolation des données par rôle
+- Un organisateur ne doit accéder qu’aux événements dont il est responsable.
+- Un client ne doit accéder qu’à ses propres commandes, billets et informations de paiement.
+- Un agent ne doit accéder qu’aux événements qui lui sont affectés et à son propre historique de contrôle.
+- L’administrateur peut consulter les données globales dans le cadre de ses fonctions.
+
+3.2. Catégories et billets
+- Un événement doit obligatoirement proposer au moins une catégorie de billets lors de sa création ou avant sa publication, selon le processus retenu.
+- Les catégories sont gérées par l’administrateur ou par l’organisateur propriétaire de l’événement.
+- Les billets sont générés par le processus de commande et de paiement prévu par l’application. La création manuelle de billets est interdite par défaut, sauf décision contraire explicite.
+
+3.3. Commandes et paiements
+- Une commande peut contenir des billets de plusieurs événements.
+- Un client ne peut consulter et gérer que ses propres commandes et billets.
+- Un organisateur peut consulter les informations nécessaires à la gestion des ventes de ses événements. L’accès aux données personnelles des acheteurs doit être limité au strict nécessaire.
+- Les paiements et leur statut ne doivent être modifiés que par les processus autorisés et les rôles explicitement habilités.
+
+3.4. Annulation
+- La suppression d’un événement par un organisateur est limitée à ses événements en brouillon.
+- L’annulation d’un événement publié suit les règles métier prévues.
+- L’annulation d’une commande peut être partielle si les règles métier l’autorisent.
+- Les conséquences sur les billets, paiements et remboursements doivent suivre le processus métier prévu, et non une suppression arbitraire de données.
+
+3.5. Contrôle des billets
+- Un agent ne peut contrôler que les billets des événements qui lui sont affectés.
+- Toutes les tentatives de scan doivent être enregistrées, y compris les tentatives refusées.
+- L’historique d’un agent est limité à ses propres contrôles ; l’administrateur peut superviser l’historique global.
+
+3.6. Prédictions IA
+- L’administrateur peut consulter toutes les prédictions.
+- Un organisateur peut consulter uniquement les prédictions liées à ses propres événements.
+- Les clients et agents n’accèdent pas aux prédictions par défaut, sauf décision métier ultérieure.
+
+============================================================
+4. RÈGLES D’IMPLÉMENTATION DANS LARAVEL
+============================================================
+
+Ces règles doivent être appliquées côté serveur. Masquer un bouton dans Blade ne suffit pas à sécuriser une fonctionnalité.
+- Protéger les routes avec les middlewares d’authentification et d’autorisation adaptés.
+- Utiliser des Policies ou des contrôles d’autorisation dans les contrôleurs pour vérifier la propriété de chaque ressource.
+- Filtrer les requêtes selon l’utilisateur connecté : événements de l’organisateur, commandes du client, événements affectés à l’agent.
+- Vérifier l’autorisation pour chaque opération : consultation, création, modification, suppression, annulation, paiement et contrôle.
+- Ne jamais faire confiance uniquement aux identifiants envoyés dans l’URL ou dans un formulaire.
+- Valider les données côté serveur et appliquer les contraintes de la base de données.
+- Dans les vues Blade, afficher les actions selon les droits de l’utilisateur, sans remplacer les contrôles serveur.
+- Ne pas exposer les données personnelles des acheteurs au-delà de ce qui est nécessaire.
+- Conserver une trace des tentatives de contrôle, même lorsqu’un billet est refusé.
+
+============================================================
+5. POINTS À CONFIRMER AVANT L’IMPLÉMENTATION
+============================================================
+
+Les points suivants doivent être confirmés avant d’être codés définitivement :
+- L’administrateur peut-il acheter des billets ou uniquement superviser les achats ?
+- L’organisateur peut-il acheter des billets comme un client ?
+- L’agent peut-il acheter des billets comme un client ?
+- Quelles données exactes l’organisateur peut-il voir sur les acheteurs et les paiements ?
+- L’administrateur peut-il supprimer tous les événements ou doit-il suivre des restrictions ?
+- Quelles sont les conditions précises d’annulation d’un événement publié et de remboursement ?
+- Un événement doit-il avoir une catégorie dès sa création ou seulement avant sa publication ?
+
+Fin du document.
